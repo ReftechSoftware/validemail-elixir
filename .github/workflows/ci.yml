@@ -1,0 +1,22 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        image: ["elixir:1.15", "elixir:1.18"]
+    container: ${{ matrix.image }}
+    env:
+      MIX_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: mix local.hex --force && mix local.rebar --force
+      - run: mix deps.get
+      - run: mix compile --warnings-as-errors
+      - run: mix test
